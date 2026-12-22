@@ -1,0 +1,8 @@
+{
+  "name": "Example Workshop · 示例工坊",
+  "about": "Fictional demo only. 可查询产品和服务，提交模拟询价。",
+  "items": [
+    {"id": "P1", "name": "Sample kit · 样品套装", "description": "Two samples per box, quote on request. 每盒两件，按需报价。"},
+    {"id": "S1", "name": "Inspection · 检测服务", "description": "Provide quantity and requested date. 请注明数量和期望日期。"}
+  ]
+}
