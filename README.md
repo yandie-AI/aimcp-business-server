@@ -1,5 +1,7 @@
 # AIMCP Business Server
 
+**[Build your own AI portal · 中文自助建站](README.zh-CN.md)** — clone this repo and start Codex here with `$aimcp-portal`, or use Python 3.10+ to export your reviewed profile without any model or coding agent. The local MCP app also serves HTML and JSON. MIT, no mandatory registry.
+
 Self-hosted MCP server for business catalogs, product and service inquiries and RFQ receipts. A customer's AI agent can read what you offer, ask for a quote and check the answer. You reply from your own machine. No marketplace account, API key or language model required.
 
 **企业自建 MCP 服务端** · 让客户的 AI 查产品与服务、发询价、查回信。企业自己保存数据。附[中文部署说明](README.zh-CN.md)。

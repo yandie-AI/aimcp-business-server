@@ -10,6 +10,8 @@ from uuid import UUID
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
+from starlette.responses import HTMLResponse, JSONResponse
+from portal import render
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -109,6 +111,14 @@ def build(inbox, port):
     app = FastMCP("AIMCP Business", host="127.0.0.1", port=port,
                   stateless_http=True, json_response=True)
     read = ToolAnnotations(readOnlyHint=True, destructiveHint=False)
+
+    @app.custom_route("/", methods=["GET"])
+    async def homepage(request):
+        return HTMLResponse(render(inbox.profile.model_dump(), live=True))
+
+    @app.custom_route("/catalog.json", methods=["GET"])
+    async def public_catalog(request):
+        return JSONResponse(inbox.profile.model_dump())
 
     @app.tool(annotations=read)
     def catalog() -> Profile:

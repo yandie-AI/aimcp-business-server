@@ -1,5 +1,19 @@
 # AIMCP 企业 AI 业务入口
 
+## 建立企业门户
+
+将仓库下载到独立目录。在仓库根目录启动 Codex，使用 `$aimcp-portal`，说明企业名称、可公开资料、业务目标和部署范围。[查看建站说明](.agents/skills/aimcp-portal/SKILL.md)。也可直接使用下面的命令，无需 Codex。
+
+可选步骤：将允许提交给所选模型的公开资料保存到 private/notes.txt。通过进程环境安全提供 AIMCP_API_KEY。默认 DeepSeek，AIMCP_ENDPOINT 可指定兼容 Chat Completions 的完整 HTTPS 地址，AIMCP_MODEL 指定模型名。切换服务商时同时更换对应密钥。仅用于拟稿，按供应商计费，不自动回复客户。不要把密钥发给助手或写进项目。
+
+```sh
+python portal.py draft private/notes.txt company.local.json
+# 先核实全部资料，或直接按 example.json 编写。输出到全新目录。
+python portal.py export company.local.json private/web
+```
+
+仅上传生成目录中的两个文件到自有静态网站。网页目录和实际提供询价的 MCP 服务相互独立。下面的本机 HTTP 服务同时提供 /、/catalog.json 和 /mcp。豆包、千问、ChatGPT 的申请和接入结果以各渠道为准。禁止把本地地址当作公网地址。
+
 企业准备一份产品或服务清单，客户自己的 AI 就能查询、发起询价、核对企业是否收到、查看企业答复。没有官网、ERP、模型密钥或平台账号也能在本机试用。首版只做本地演示，未接入任何公共目录。
 
 ## 本地验证
