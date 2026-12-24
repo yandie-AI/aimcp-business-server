@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIMCP · 企业建站</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#193839;font:16px/1.6 system-ui,"Microsoft YaHei"}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin:18px auto 32px}main{max-width:850px;margin:auto;padding:0 22px 80px}b{font-size:22px;letter-spacing:.05em}h1{font-size:30px;margin:12px 0 0}p,small{color:#52696a}section{margin-top:20px;padding:26px;background:white;border-radius:20px;border:1px solid #dce5e0}button,a{font:inherit;color:#146054;background:#e9f2f0;border:0;border-radius:10px;padding:10px 16px;text-decoration:none;cursor:pointer}button:hover,a:hover{background:#d3e9e3}button.on,.primary{background:#096456;color:white}button:disabled{opacity:.65;cursor:wait}input,textarea,select{display:block;width:100%;padding:12px;margin:6px 0 15px;border:1px solid #b5c9c4;border-radius:9px;font:inherit;background:white;color:inherit}textarea{min-height:92px;resize:vertical}#notes{min-height:165px}aside{padding:15px;background:#f4f8f7;border-radius:14px;margin:12px 0}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#854a14;position:sticky;bottom:10px;background:#fff5dd;padding:12px;border-radius:12px}output:empty{display:none}#key{font:16px monospace}hr{border:0;border-bottom:1px solid #dce5e0;margin:22px 0}[hidden]{display:none!important}@media(max-width:550px){section{padding:16px}main{padding:0 12px}button,a{font-size:14px}}
+</style><main>
+<header><b>AIMCP　<span style="font-weight:400;font-size:16px">企业建站</span></b><button id="exit">退出工具</button></header>
+<nav id="steps"><button>1　介绍企业</button><button>2　核对门户</button><button>3　部署上线</button><button>4　接入渠道</button></nav>
+<section>
+<h1>先说说你的生意</h1><p>告诉助理你做什么，希望客户来找你办什么事。已有产品介绍也可以直接贴进来。</p>
+<textarea id="notes" placeholder="公司或品牌名称，产品和服务，供应或采购需求，公开联系途径，价格和服务限制……"></textarea>
+<label>选择建站方式<select id="mode"><option value="gateway">AIMCP 积分（内测）</option><option value="deepseek">Codex + DeepSeek</option><option value="custom">自选模型 · Chat Completions 兼容接口</option></select></label>
+<div id="custom" hidden>完整接口地址<input id="endpoint">模型名称<input id="model"></div>
+<label><span id="keylabel">DeepSeek API Key</span><input type="password" id="key" autocomplete="off"></label>
+<p id="warn">只有点击拟稿才将输入资料提交给所选模型。请勿填写内部记录、客户隐私或密码。模型按供应商规则计费。</p>
+<nav><button class="primary" id="draft">帮我建站</button><button id="manual">自己填写</button><button id="read">导入已保存的资料</button></nav>
+<input type="file" hidden id="loadfile" accept=".json">
+</section>
+<section hidden><h1>确认要发布的内容</h1><p>这些信息将对外公开。请逐项核实，尤其是价格、期限和联系方式。</p>
+企业名称<input id="name">企业简介与公开联系途径<textarea id="about"></textarea><div id="items"></div>
+<button id="add">＋ 添加业务</button><hr>
+<nav><button class="primary" id="publish">确认并在本机生成门户</button><button id="next">准备上线</button></nav><p>仅生成公开网页和目录。稍后可导入 catalog.json 继续编辑。</p>
+</section>
+<section hidden><h1>把门户放到哪里？</h1>
+<p>如果已有官网或服务器，直接复用。没有服务器时，可先在腾讯云确认地域、费用、续费价和域名要求，由企业自己购买。</p>
+<nav><a href="https://cloud.tencent.com/product/lighthouse" target="_blank" rel="noreferrer">查看腾讯云轻量服务器 ↗</a><button id="cloud">导出 Codex 部署任务</button></nav>
+<p>将任务目录交给可管理服务器的 Codex。它会先核对目标、备份和权限。使用 DeepSeek 的 Windows 安装版也可以直接启动部署对话。</p>
+<button class="primary" id="deploy">让 Codex 引导部署</button><hr><label>上线后的公开网址（可稍后填写）<input id="web" placeholder="https://"></label>
+<label>独立验证过的 MCP 服务地址（可选）<input id="mcp" placeholder="静态网页没有询价接口"></label><button class="primary" id="connect">选择接入渠道</button>
+</section>
+<section hidden><h1>逐个接入</h1><p>共用已核对的企业资料。每个渠道的补充说明分别保留在本次会话里。</p>
+<nav id="channels"></nav><hr><label id="tl"></label><input id="title"><label id="il"></label><textarea id="intro"></textarea>
+<nav><button id="suggest">Codex 帮我填写</button><button class="primary" id="kit">保存本渠道资料</button><a rel="noreferrer" target="_blank" id="official">打开官方入口 ↗</a></nav>
+<p id="tip"></p><small>请在官方页面自行登录、核对和提交。工具不会收集营业执照、个人号码和平台密码。</small>
+</section>
+<output id="msg" role="status"></output>
+<p><small>本机工作区 · 退出前请导出资料。密钥仅在本次会话使用。更换模型服务时需要重新填写。</small></p></main>
+<script>
+const $=s=>document.getElementById(s),token=location.hash.slice(1)||sessionStorage.getItem("aimcp"),sections=[...document.querySelectorAll('section')];
+sessionStorage.setItem('aimcp',token);history.replaceState({},'','/');
+let init,selected,cache={},busy=false;
+function show(i){if(i===3&&selected&&!$('title').value)select(selected,false);sections.forEach((e,j)=>{e.hidden=i!==j;$('steps').children[j].classList.toggle('on',i===j)});$('msg').textContent='';scrollTo(0,0)}
+[...$('steps').children].forEach((b,i)=>b.onclick=()=>show(i));show(0);
+async function api(op,params={}){
+ const r=await fetch('/api',{method:'POST',headers:{'X-Studio':token,'Content-Type':'application/json'},body:JSON.stringify({op,...params})});
+ const d=await r.json();if(!r.ok)throw Error(d.error||'会话已结束，请重启工具');return d.result}
+function action(id,fn){$(id).onclick=async()=>{if(busy)return;busy=true;const controls=[...document.querySelectorAll('button,input,textarea,select')].filter(e=>!e.disabled);controls.forEach(e=>e.disabled=true);$('msg').textContent='正在处理，请稍候…';try{await fn()}catch(e){if(/502|403/.test(e.message))pending=null;$('msg').textContent=e.message}finally{controls.forEach(e=>e.disabled=false);busy=false}}}
+function add(i={}){let box=document.createElement('aside');box.innerHTML='业务编号<input placeholder="可保留原编号">产品、服务或需求<input>详细说明<textarea></textarea><button>删除此项</button>';
+let [id,n,d]=box.querySelectorAll('input,textarea');id.value=i.id||crypto.randomUUID().slice(0,8);n.value=i.name||'';d.value=i.description||'';box.querySelector('button').onclick=()=>box.remove();$('items').append(box)}
+function fill(p){$('name').value=p.name;$('about').value=p.about;$('items').replaceChildren();p.items.forEach(add);cache={};select(selected,false);show(1)}
+function profile(){return {name:$('name').value,about:$('about').value,items:[...$('items').children].map(b=>{let [id,n,d]=b.querySelectorAll('input,textarea');return {id:id.value,name:n.value,description:d.value}})}}
+function cfg(){return {mode:$('mode').value,key:$('key').value,endpoint:$('endpoint').value,model:$('model').value}}
+$('mode').onchange=()=>{$('key').value='';$('custom').hidden=$('mode').value!=='custom';$('keylabel').textContent=$('mode').value==='gateway'?'企业测试凭证':'模型 API Key';$('suggest').hidden=$('mode').value!=='deepseek'};
+$('endpoint').oninput=()=>{$('key').value=''};
+$('manual').onclick=()=>show(1);$('read').onclick=()=>$('loadfile').click();$('loadfile').onchange=async()=>{try{const p=JSON.parse(await $('loadfile').files[0].text());if(!Array.isArray(p.items)||!p.name||!p.about)throw Error();fill(p)}catch{$('msg').textContent='请选择已生成的 catalog.json'}};
+$('add').onclick=()=>add();$('next').onclick=()=>show(2);$('connect').onclick=()=>show(3);
+action('deploy',async()=>{if(cfg().mode!=='deepseek'||!cfg().key)throw Error('请先填写 DeepSeek 密钥，或导出任务');if(!confirm('打开独立 Codex 会话引导部署？模型调用由 DeepSeek 计费，请核对每次授权。'))throw Error('已取消');$('msg').textContent=await api('cloud',{...cfg(),profile:profile(),interactive:true})});let pending;
+action('draft',async()=>{let notes=$('notes').value;if(!notes.trim())throw Error('请先介绍企业');let c=cfg();if(c.mode==='custom'&&!confirm('资料和对应密钥将发往 '+c.endpoint+'，确认使用？'))throw Error('已取消');
+if(!pending||pending.notes!==notes)pending={notes,request:crypto.randomUUID()};let p=await api('draft',{...c,...pending});pending=null;fill(p.profile||p);$('msg').textContent=p.balance===undefined?'请确认草稿后再发布':'剩余测试积分 '+p.balance});
+for(const [id,op] of [['publish','export'],['cloud','cloud']])action(id,async()=>{$('msg').textContent='本机生成成功　'+await api(op,{profile:profile()})});
+function select(n,save=true){if(save&&selected&&($('title').value||$('intro').value))cache[selected]={title:$('title').value,intro:$('intro').value};selected=n;let [link,t,i]=init.channels[n];$('tl').textContent=t;$('il').textContent=i;$('title').value=cache[n]?.title||$('name').value;$('intro').value=cache[n]?.intro||$('about').value;$('official').hidden=!link;$('official').href=link;
+$('tip').textContent=link?'仅准备资料，实际可用能力和审核要求以平台为准。':'导出公开目录和可供对方安装的 Skill。不会自动联系他人，也不包含对方的模型账户。';
+[...$('channels').children].forEach(b=>b.classList.toggle('on',b.textContent===n));$('msg').textContent=''}
+action('suggest',async()=>{let p=await api('channelDraft',{...cfg(),profile:profile(),channel:selected});$('title').value=p.title;$('intro').value=p.intro;$('msg').textContent='请核对本渠道资料'});
+action('kit',async()=>{$('msg').textContent='已保存，未对外提交　'+await api('kit',{channel:selected,profile:profile(),title:$('title').value,intro:$('intro').value,web:$('web').value,mcp:$('mcp').value})});
+$('exit').onclick=async()=>{if(confirm('退出前请确认资料已保存。现在退出？')){await api('exit');document.body.textContent='工具已退出，可以关闭本页。'}};
+api('init').then(v=>{init=v;$('endpoint').value=v.endpoint;$('model').value=v.model;if(!v.gateway){$('mode').options[0].disabled=true;$('mode').value='deepseek'}$('mode').onchange();for(let n in v.channels){let b=document.createElement('button');b.textContent=n;b.onclick=()=>select(n);$('channels').append(b)}select('豆包')}).catch(e=>$('msg').textContent=e.message)
+</script></html>

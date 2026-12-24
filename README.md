@@ -1,5 +1,7 @@
 # AIMCP Business Server
 
+[Windows desktop preview](DESKTOP.md) · [Releases](https://github.com/yandie-AI/aimcp-business-server/releases) · [Deployment skill](.agents/skills/aimcp-deploy/SKILL.md) · [Channel onboarding](.agents/skills/aimcp-channels/SKILL.md)
+
 **[Build your own AI portal · 中文自助建站](README.zh-CN.md)** — clone this repo and start Codex here with `$aimcp-portal`, or use Python 3.10+ to export your reviewed profile without any model or coding agent. The local MCP app also serves HTML and JSON. MIT, no mandatory registry.
 
 Self-hosted MCP server for business catalogs, product and service inquiries and RFQ receipts. A customer's AI agent can read what you offer, ask for a quote and check the answer. You reply from your own machine. No marketplace account, API key or language model required.

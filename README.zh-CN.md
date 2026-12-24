@@ -1,5 +1,9 @@
 # AIMCP 企业 AI 业务入口
 
+**没有 Codex？** [Windows 版使用说明](DESKTOP.md) · [GitHub 下载](https://github.com/yandie-AI/aimcp-business-server/releases)
+
+在支持项目 Skill 的 Codex 中，使用 `$aimcp-portal` 建站、`$aimcp-deploy` 引导购云和部署、`$aimcp-channels` 逐家准备接入资料。也可运行 `python studio.py` 进入本机向导。
+
 ## 建立企业门户
 
 将仓库下载到独立目录。在仓库根目录启动 Codex，使用 `$aimcp-portal`，说明企业名称、可公开资料、业务目标和部署范围。[查看建站说明](.agents/skills/aimcp-portal/SKILL.md)。也可直接使用下面的命令，无需 Codex。

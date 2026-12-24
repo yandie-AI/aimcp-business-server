@@ -1,0 +1,29 @@
+name: Build Windows desktop release
+on:
+  push:
+    tags: ['studio-v*']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install pyinstaller==6.22.3
+      - run: python -X utf8 -m unittest -v test_portal
+      - run: python package_windows.py
+      - name: Publish unsigned installer and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $file='private/dist/AIMCP-Setup.exe'
+          $hash=(Get-FileHash $file).Hash
+          "$hash  AIMCP-Setup.exe" | Set-Content -Encoding ascii private/dist/SHA256.txt
+          gh release create "$env:GITHUB_REF_NAME" $file private/dist/SHA256.txt --verify-tag --title "AIMCP Studio · $env:GITHUB_REF_NAME" --notes "Windows x64 preview, unsigned. Includes OpenAI Codex CLI 0.179.0 under Apache 2.0. See README.zh-CN.md for scope. No live payments."
