@@ -7,6 +7,7 @@ import shutil
 import sys
 import engine
 import webbrowser
+import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -65,6 +66,17 @@ Draft inquiries for approval. Never claim delivery without a receipt or commit t
     return c
 
 
+def reveal(path, page=False):
+    try:
+        if page:
+            webbrowser.open(path.as_uri())
+        elif os.name == 'nt':
+            os.startfile(path)
+    except (OSError, webbrowser.Error):
+        # The files exist even if a desktop shell isn't available.
+        pass
+
+
 def operate(home, a):
     op = a['op']
     if op == 'init':
@@ -92,21 +104,27 @@ def operate(home, a):
         skill=Path('.agents/skills/aimcp-deploy')
         shutil.copytree(ROOT/skill,dest/skill)
         (dest/'DEPLOY.md').write_text('请在这里打开 Codex，使用 $aimcp-deploy 引导我选购或复用服务器，核对我的授权和目标后部署 public 里的两个文件。保留原站并验证访问。',encoding='utf-8')
-        if os.name=='nt':
-            os.startfile(dest)
+        archive=dest.with_suffix('.zip')
+        with zipfile.ZipFile(archive, 'x', zipfile.ZIP_DEFLATED) as bundle:
+            for rel in ('public/index.html','public/catalog.json','DEPLOY.md',skill/'SKILL.md'):
+                bundle.write(dest/rel,str(rel).replace('\\','/'))
+        reveal(dest.parent)
         if a.get('interactive') and a.get('mode')=='deepseek':
-            engine.deploy(dest,a['key'])
-        return str(dest)
+            try:
+                engine.deploy(dest,a['key'])
+            except (OSError, ValueError):
+                return '无法打开部署对话，任务已保存到 '+str(archive)
+            return '已启动部署对话，请在新窗口继续。任务备份 '+str(archive)
+        return str(archive)
     if op not in ('export','kit'):
         raise ValueError("未知操作")
     dest = home / (op+'-'+uuid4().hex[:10])
     if op == 'export':
         export(p,dest)
-        webbrowser.open((dest/'index.html').as_uri())
+        reveal(dest/'index.html',page=True)
     else:
         prepare(p,a,dest)
-        if os.name == 'nt':
-            os.startfile(dest)
+        reveal(dest)
     return str(dest)
 
 

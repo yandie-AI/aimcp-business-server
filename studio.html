@@ -21,8 +21,8 @@
 </section>
 <section hidden><h1>把门户放到哪里？</h1>
 <p>如果已有官网或服务器，直接复用。没有服务器时，可先在腾讯云确认地域、费用、续费价和域名要求，由企业自己购买。</p>
-<nav><a href="https://cloud.tencent.com/product/lighthouse" target="_blank" rel="noreferrer">查看腾讯云轻量服务器 ↗</a><button id="cloud">导出 Codex 部署任务</button></nav>
-<p>将任务目录交给可管理服务器的 Codex。它会先核对目标、备份和权限。使用 DeepSeek 的 Windows 安装版也可以直接启动部署对话。</p>
+<nav><a href="https://cloud.tencent.com/product/lighthouse" target="_blank" rel="noreferrer">查看腾讯云轻量服务器 ↗</a><button id="cloud">打包给有服务器权限的 Codex</button></nav>
+<p>解压任务包后，交给已获服务器授权的 Codex 打开。压缩包只有公开网页、目录和部署指引。它会先核对目标、备份和权限。使用 DeepSeek 的 Windows 安装版也可以直接启动部署对话。</p>
 <button class="primary" id="deploy">让 Codex 引导部署</button><hr><label>上线后的公开网址（可稍后填写）<input id="web" placeholder="https://"></label>
 <label>独立验证过的 MCP 服务地址（可选）<input id="mcp" placeholder="静态网页没有询价接口"></label><button class="primary" id="connect">选择接入渠道</button>
 </section>
@@ -48,14 +48,14 @@ let [id,n,d]=box.querySelectorAll('input,textarea');id.value=i.id||crypto.random
 function fill(p){$('name').value=p.name;$('about').value=p.about;$('items').replaceChildren();p.items.forEach(add);cache={};select(selected,false);show(1)}
 function profile(){return {name:$('name').value,about:$('about').value,items:[...$('items').children].map(b=>{let [id,n,d]=b.querySelectorAll('input,textarea');return {id:id.value,name:n.value,description:d.value}})}}
 function cfg(){return {mode:$('mode').value,key:$('key').value,endpoint:$('endpoint').value,model:$('model').value}}
-$('mode').onchange=()=>{$('key').value='';$('custom').hidden=$('mode').value!=='custom';$('keylabel').textContent=$('mode').value==='gateway'?'企业测试凭证':'模型 API Key';$('suggest').hidden=$('mode').value!=='deepseek'};
+$('mode').onchange=()=>{$('key').value='';$('custom').hidden=$('mode').value!=='custom';$('keylabel').textContent=$('mode').value==='gateway'?'企业测试凭证':'模型 API Key';$('suggest').hidden=$('deploy').hidden=$('mode').value!=='deepseek'};
 $('endpoint').oninput=()=>{$('key').value=''};
 $('manual').onclick=()=>show(1);$('read').onclick=()=>$('loadfile').click();$('loadfile').onchange=async()=>{try{const p=JSON.parse(await $('loadfile').files[0].text());if(!Array.isArray(p.items)||!p.name||!p.about)throw Error();fill(p)}catch{$('msg').textContent='请选择已生成的 catalog.json'}};
 $('add').onclick=()=>add();$('next').onclick=()=>show(2);$('connect').onclick=()=>show(3);
 action('deploy',async()=>{if(cfg().mode!=='deepseek'||!cfg().key)throw Error('请先填写 DeepSeek 密钥，或导出任务');if(!confirm('打开独立 Codex 会话引导部署？模型调用由 DeepSeek 计费，请核对每次授权。'))throw Error('已取消');$('msg').textContent=await api('cloud',{...cfg(),profile:profile(),interactive:true})});let pending;
 action('draft',async()=>{let notes=$('notes').value;if(!notes.trim())throw Error('请先介绍企业');let c=cfg();if(c.mode==='custom'&&!confirm('资料和对应密钥将发往 '+c.endpoint+'，确认使用？'))throw Error('已取消');
 if(!pending||pending.notes!==notes)pending={notes,request:crypto.randomUUID()};let p=await api('draft',{...c,...pending});pending=null;fill(p.profile||p);$('msg').textContent=p.balance===undefined?'请确认草稿后再发布':'剩余测试积分 '+p.balance});
-for(const [id,op] of [['publish','export'],['cloud','cloud']])action(id,async()=>{$('msg').textContent='本机生成成功　'+await api(op,{profile:profile()})});
+for(const [id,op] of [['publish','export'],['cloud','cloud']])action(id,async()=>{$('msg').textContent=(op==='cloud'?'部署包已保存，尚未上线　':'门户已保存　')+await api(op,{profile:profile()})});
 function select(n,save=true){if(save&&selected&&($('title').value||$('intro').value))cache[selected]={title:$('title').value,intro:$('intro').value};selected=n;let [link,t,i]=init.channels[n];$('tl').textContent=t;$('il').textContent=i;$('title').value=cache[n]?.title||$('name').value;$('intro').value=cache[n]?.intro||$('about').value;$('official').hidden=!link;$('official').href=link;
 $('tip').textContent=link?'仅准备资料，实际可用能力和审核要求以平台为准。':'导出公开目录和可供对方安装的 Skill。不会自动联系他人，也不包含对方的模型账户。';
 [...$('channels').children].forEach(b=>b.classList.toggle('on',b.textContent===n));$('msg').textContent=''}

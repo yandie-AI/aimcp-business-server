@@ -41,7 +41,7 @@ if __name__=='__main__':
             page.goto('http://'+srv.addr+'/#'+srv.secret)
             with patch('studio.webbrowser.open'),patch('studio.os.startfile',create=True):
                 run(page)
-            assert len(list(Path(d).iterdir()))==8
+            assert len(list(Path(d).iterdir()))==9
             print('OK: export, cloud kit, six independent channels')
             browser.close()
         finally:

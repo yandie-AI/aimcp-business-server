@@ -5,6 +5,8 @@ import secrets
 import sqlite3
 import tempfile
 import unittest
+import zipfile
+from unittest.mock import patch
 from uuid import uuid4
 
 import portal
@@ -38,6 +40,17 @@ class Portal(unittest.TestCase):
                     self.assertNotIn('never-export',f.read_text('utf-8'))
             with self.assertRaises(ValueError):
                 studio.channel(self.p,dict(data,web='https://shop.example/?key=bad'))
+
+    def test_no_shell(self):
+        with patch('studio.os.startfile',create=True,side_effect=OSError), patch(
+                'studio.webbrowser.open',side_effect=OSError):
+            out=studio.operate(self.home,dict(op='export',profile=self.p))
+            self.assertTrue((Path(out)/'index.html').is_file())
+            archive=studio.operate(self.home,dict(op='cloud',profile=self.p,key='test-only'))
+            with zipfile.ZipFile(archive) as z:
+                self.assertEqual(set(z.namelist()),{'public/index.html','public/catalog.json',
+                                 'DEPLOY.md','.agents/skills/aimcp-deploy/SKILL.md'})
+                self.assertTrue(all(b'test-only' not in z.read(k) for k in z.namelist()))
 
     def test_wallet(self):
         db=self.home/'trial.sqlite'
